@@ -60,6 +60,14 @@ end
 
 local system_lsps = { 'ruby_lsp', 'copilot' }
 
+vim.lsp.config("ruby_lsp", {
+    capabilities = {
+        workspace = {
+            didChangeWatchedFiles = { dynamicRegistration = true },
+        },
+    },
+})
+
 function EnableLSPs()
     local mason_lsps = vim.tbl_map(function(pkg)
         local nvim_name = mason_cfgs[pkg]
