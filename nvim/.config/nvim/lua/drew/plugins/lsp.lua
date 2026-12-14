@@ -17,7 +17,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 
         map("gd", vim.lsp.buf.definition, "[G]oto [D]efinition")
         map("gD", function()
-            vim.cmd("split | normal T")
+            vim.cmd("tab split")
             vim.lsp.buf.definition()
         end, "[G]oto [D]efinition in new tab")
         map("<leader>f", vim.lsp.buf.format, "[F]ormat buffer")
@@ -49,16 +49,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
 
 -- Enable LSP configurations
 local mason_reg = require("mason-registry")
-local mason_specs = mason_reg.get_all_package_specs()
-local mason_cfgs = {}
-for _, pkg_spec in ipairs(mason_specs) do
-    local lspconfig = vim.tbl_get(pkg_spec, "neovim", "lspconfig")
-    if lspconfig then
-        mason_cfgs[pkg_spec.name] = lspconfig
-    end
-end
-
-local system_lsps = { 'ruby_lsp', 'copilot' }
 
 vim.lsp.config("ruby_lsp", {
     capabilities = {
@@ -68,21 +58,25 @@ vim.lsp.config("ruby_lsp", {
     },
 })
 
-function EnableLSPs()
-    local mason_lsps = vim.tbl_map(function(pkg)
-        local nvim_name = mason_cfgs[pkg]
-        if not nvim_name then
-            vim.notify("Mason package " .. pkg .. " does not have a neovim.lspconfig name, skipping", vim.log.levels
-            .WARN)
-        end
-        return nvim_name
-    end, mason_reg.get_installed_package_names())
+local function enable_lsps()
+    local installed = {}
+    for _, name in ipairs(mason_reg.get_installed_package_names()) do
+        installed[name] = true
+    end
 
-    vim.lsp.enable(vim.list_extend(mason_lsps, system_lsps))
+    local servers = { 'ruby_lsp', 'copilot' }
+    for _, spec in ipairs(mason_reg.get_all_package_specs()) do
+        local server = vim.tbl_get(spec, "neovim", "lspconfig")
+        if installed[spec.name] and server then
+            servers[#servers + 1] = server
+        end
+    end
+    vim.lsp.enable(servers)
 end
 
-EnableLSPs()
-mason_reg:on("update:success", EnableLSPs)
+enable_lsps()
+mason_reg:on("update:success", vim.schedule_wrap(enable_lsps))
+mason_reg:on("package:install:success", vim.schedule_wrap(enable_lsps))
 
 vim.lsp.inline_completion.enable()
 vim.keymap.set('i', '<Tab>', function()
@@ -110,7 +104,8 @@ vim.api.nvim_create_autocmd('LspProgress', {
 -- Set busy status when LSP is processing
 vim.api.nvim_create_autocmd('LspRequest', {
     callback = function(ev)
-        if vim.lsp.get_client_by_id(1).config.name == 'copilot' then
+        local client = vim.lsp.get_client_by_id(ev.data.client_id)
+        if not client or client.name == 'copilot' then
             return
         end
 

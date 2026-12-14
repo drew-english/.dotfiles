@@ -20,7 +20,6 @@ set("n", "<leader>Q", function()
     end
 end, { desc = "Close [Q]uickfix or Fugutive" })
 
-set("x", "<leader>p", [["_dP]])
 set({ "n", "v" }, "<leader>y", [["+y]])
 set("n", "<leader>Y", [["+Y]])
 
@@ -28,8 +27,6 @@ set("n", "<leader>x", "<cmd>.lua<CR>", { desc = "Execute the current line" })
 set("n", "<leader>X", "<cmd>source %<CR>", { desc = "Execute the current file" })
 
 set("n", "<leader>%", "<cmd>call setreg('+', expand('%'))<CR>", { desc = "Copy buffer file path" })
-set("x", "*", "\"zy/<C-r>z<CR>", { desc = "Search forwards for currently selected text" })
-set("x", "#", "\"zy?<C-r>z<CR>", { desc = "Search backwards for currently selected text" })
 
 -- go to file in new tab
 set("n", "gF", "<cmd>split | normal gfT<CR>", { desc = "Go to file in new tab" })

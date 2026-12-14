@@ -18,7 +18,7 @@ vim.api.nvim_create_autocmd('FileType', {
           vim.treesitter.start()
 
           vim.wo[0][0].foldenable = false
-          vim.wo[0][0].foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+          vim.wo[0][0].foldexpr = vim.treesitter.foldexpr
           vim.wo[0][0].foldmethod = 'expr'
           if vim.bo.filetype == 'ruby' then
               vim.bo[event.buf].syntax = 'ON'

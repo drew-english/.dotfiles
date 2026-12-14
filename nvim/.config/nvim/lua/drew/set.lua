@@ -32,7 +32,6 @@ opt.inccommand = "split"
 
 opt.cursorline = true
 opt.scrolloff = 10
-opt.hlsearch = true
 
 opt.tabstop = 4
 opt.softtabstop = 4
@@ -42,6 +41,5 @@ opt.expandtab = true
 opt.splitbelow = true
 opt.splitright = true
 
-vim.g.netrw_browse_split = 0
 vim.g.netrw_banner = 0
 vim.g.netrw_winsize = 25
