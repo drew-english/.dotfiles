@@ -28,8 +28,18 @@ require("drew.plugins.treesitter")
 require("drew.plugins.lsp")
 require("drew.plugins.projectionist")
 
+local default_ctrl_l = vim.fn.maparg("<C-l>", "n")
+vim.pack.add({ "https://github.com/christoomey/vim-tmux-navigator" }, { load = true })
+
+local multicursor_ns = vim.api.nvim_create_namespace("nvim.multicursor")
+vim.keymap.set("n", "<C-l>", function()
+    if #vim.api.nvim_buf_get_extmarks(0, multicursor_ns, 0, -1, { limit = 1 }) > 0 then
+        return default_ctrl_l
+    end
+    return "<Cmd>TmuxNavigateRight<CR>"
+end, { expr = true, silent = true, desc = "Clear multicursors or navigate right" })
+
 vim.pack.add({
-    "https://github.com/christoomey/vim-tmux-navigator",
 	"https://github.com/folke/which-key.nvim",
     "https://github.com/nvim-tree/nvim-web-devicons",
 })
